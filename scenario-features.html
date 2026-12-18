@@ -538,6 +538,7 @@ table.CodeRay td.code{padding:0 0 0 .75em}
 <li><a href="#_roadworks">Roadworks</a></li>
 <li><a href="#_expressions">Expressions</a></li>
 <li><a href="#_parameter_distributions">Parameter distributions</a></li>
+<li><a href="#_parameter_value_constraints">Parameter value constraints</a></li>
 <li><a href="#_trajectories">Trajectories</a></li>
 <li><a href="#_friction">Friction</a></li>
 <li><a href="#_environment_conditions">Environment conditions</a></li>
@@ -2232,6 +2233,69 @@ After executing the above the exit code can be inspected/verified from shell as 
 </div>
 </div>
 <div class="sect2">
+<h3 id="_parameter_value_constraints">Parameter value constraints</h3>
+<div class="paragraph">
+<p>OpenSCENARIO <a href="https://publications.pages.asam.net/standards/ASAM_OpenSCENARIO/ASAM_OpenSCENARIO_XML/v1.4.0/generated/content/ValueConstraint.html">Value constraints</a> can restrict parameter values. Constraints within a <code>ConstraintGroup</code> must all be fulfilled (AND); if there are multiple groups, at least one must be fulfilled (OR).</p>
+</div>
+<div class="paragraph">
+<p>Example 1:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="xml"><span class="tag">&lt;ParameterDeclaration</span> <span class="attribute-name">name</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">EgoStartS</span><span class="delimiter">&quot;</span></span> <span class="attribute-name">parameterType</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">double</span><span class="delimiter">&quot;</span></span> <span class="attribute-name">value</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">50</span><span class="delimiter">&quot;</span></span><span class="tag">&gt;</span>
+    <span class="tag">&lt;ConstraintGroup&gt;</span>
+        <span class="tag">&lt;ValueConstraint</span> <span class="attribute-name">rule</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">greaterOrEqual</span><span class="delimiter">&quot;</span></span> <span class="attribute-name">value</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">47</span><span class="delimiter">&quot;</span></span><span class="tag">/&gt;</span>
+        <span class="tag">&lt;ValueConstraint</span> <span class="attribute-name">rule</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">lessThan</span><span class="delimiter">&quot;</span></span> <span class="attribute-name">value</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">52</span><span class="delimiter">&quot;</span></span><span class="tag">/&gt;</span>
+    <span class="tag">&lt;/ConstraintGroup&gt;</span>
+    <span class="tag">&lt;ConstraintGroup&gt;</span>
+        <span class="tag">&lt;ValueConstraint</span> <span class="attribute-name">rule</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">greaterThan</span><span class="delimiter">&quot;</span></span> <span class="attribute-name">value</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">70</span><span class="delimiter">&quot;</span></span><span class="tag">/&gt;</span>
+    <span class="tag">&lt;/ConstraintGroup&gt;</span>
+<span class="tag">&lt;/ParameterDeclaration&gt;</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>&#8201;&#8212;&#8201;the EgoStartS value must be either <code>&gt;= 47</code> AND <code>&lt; 52</code>, OR <code>&gt; 70</code>. In other words it must fall within the range <code>[47, 52)</code> or <code>(70, ∞)</code>.</p>
+</div>
+<div class="paragraph">
+<p>esmini checks parameter constraints when loading declarations, after startup overrides and catalog assignments have been applied. String and boolean parameters support <code>equalTo</code> and <code>notEqualTo</code>; numeric and <code>dateTime</code> parameters also support ordering rules.</p>
+</div>
+<div class="paragraph">
+<p>Use <code>--value_constraint_mode &lt;mode&gt;</code> to control what happens when a constraint is violated:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>error</code> (default): reject the run</p>
+</li>
+<li>
+<p><code>warn</code>: log a warning and continue with the original value (same behavior as prior to v3.13.0)</p>
+</li>
+<li>
+<p><code>snap</code>: replace the value with a valid alternative and log the change. If snapping fails, reject the run as in <code>error</code> mode</p>
+</li>
+</ul>
+</div>
+<div class="exampleblock">
+<div class="content">
+<div class="paragraph">
+<p><strong>Note</strong>: For numeric values, <code>snap</code> chooses the closest valid value, preferring the lower value on a tie. For exclusive bounds (<code>lessThan</code>, <code>greaterThan</code>), it uses a step of 0.001 for doubles and 1 for integers and dateTimes (seconds). For example, <code>EgoStartS</code> above would snap from 52 to 51.999.</p>
+</div>
+<div class="paragraph">
+<p>For strings and booleans, an <code>equalTo</code> constraint identifies a value to snap to; if several valid alternatives are identified, one is chosen randomly. A boolean <code>notEqualTo</code> constraint identifies the opposite value, but a string constrained only by <code>notEqualTo</code> has no specific alternative to snap to.</p>
+</div>
+</div>
+</div>
+<div class="paragraph">
+<p>If using mode <code>error</code> (or <code>snap</code>, and no alternative can be found) and running a stochastic parameter distribution, a rejected run is re-sampled with a new set of distributed parameter values. After 1000 retries by default, the permutation is skipped. Use <code>--resampling_count &lt;count&gt;</code> to change the limit. Deterministic permutations are not re-sampled, and a specific permutation selected with <code>--param_permutation</code> fails instead of being re-sampled.</p>
+</div>
+<div class="paragraph">
+<p>The stochastic distribution uses its <code>randomSeed</code> element if specified; otherwise it uses the global seed (<code>--seed</code>, or a generated seed). Each permutation and retry gets a reproducible stream derived from the distribution seed, permutation index and retry number. String and boolean snapping uses the <code>--seed</code> as well for repeatable snapping.</p>
+</div>
+<div class="paragraph">
+<p>For <code>unsignedInt</code> and <code>unsignedShort</code>, values are converted to unsigned types before constraint evaluation. Out-of-range values wrap around, so for example <code>-1</code> becomes the maximum unsigned value rather than zero. Unsigned variable add and multiply actions also wrap; fractional results are truncated. Take this into account when defining constraints and parameter distributions.</p>
+</div>
+</div>
+<div class="sect2">
 <h3 id="_trajectories">Trajectories</h3>
 <div class="paragraph">
 <p>Using OpenSCENARIO <a href="https://www.asam.net/static_downloads/ASAM_OpenSCENARIO_V1.2.0_Model_Documentation/modelDocumentation/content/FollowTrajectoryAction.html">FollowTrajectoryAction</a> you can define various types of trajectories for entities to follow.</p>
@@ -3442,7 +3506,7 @@ python tools/randomTrips.py ...</code></pre>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-11 13:03:07 +0100
+Last updated 2026-12-18 15:37:21 +0100
 </div>
 </div>
 </body>

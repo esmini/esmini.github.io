@@ -1106,7 +1106,7 @@ Your browser does not support the video tag.
 <tbody>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Domain</strong>:</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">longitudinal and lateral (in combination only).</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">longitudinal and/or lateral (independent).</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Properties</strong>:</p></td>
@@ -1165,7 +1165,8 @@ Your browser does not support the video tag.
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Example</strong>:</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/esmini/esmini/blob/master/resources/xosc/follow_ghost.xosc">follow_ghost.xosc</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/esmini/esmini/blob/master/resources/xosc/follow_ghost.xosc">follow_ghost.xosc</a><br>
+<a href="https://github.com/esmini/esmini/blob/master/EnvironmentSimulator/Unittest/xosc/follow_ghost_override_demo.xosc">follow_ghost_override_demo.xosc</a></p></td>
 </tr>
 </tbody>
 </table>
@@ -1174,6 +1175,9 @@ Your browser does not support the video tag.
 <img src="https://github.com/esmini/esmini.github.io/raw/main/images/ghost_targets.jpg" alt="ghost targets">
 </div>
 <div class="title">Illustration of separate look-ahead for speed and steering control</div>
+</div>
+<div class="paragraph">
+<p>The controller reacts to <code>OverrideControllerValueAction</code> steering, throttle and brake overrides: each replaces ghost following only in its corresponding active domain. Optional <code>maxRate</code> limits changes linearly (steering in radians/s, pedals in normalized units/s). Steering torque limits and <code>BrakeForce</code> are not modeled. Deactivating an override restarts the ghost at the entity&#8217;s position.</p>
 </div>
 </div>
 <div class="sect3">
@@ -1943,7 +1947,7 @@ Parameters:
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-01 13:42:03 +0100
+Last updated 2026-12-18 07:43:14 +0100
 </div>
 </div>
 </body>
